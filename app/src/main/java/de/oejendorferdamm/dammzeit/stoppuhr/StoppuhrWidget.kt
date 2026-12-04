@@ -51,7 +51,7 @@ object StoppuhrWidget {
 
     fun baue(context: Context, optionen: Bundle?): RemoteViews {
         val u = StoppuhrSpeicher.uhr.value
-        val zeit = u.zeitMs(System.currentTimeMillis())
+        val zeit = u.zeitMs()
         val hoeheDp = optionen?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)?.takeIf { it > 0 } ?: 110
         val breiteDp = optionen?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)?.takeIf { it > 0 } ?: 250
         // Flache Widgets: Zeit links, Knöpfe rechts; sonst Knöpfe unter der Zeit

@@ -9,19 +9,39 @@ import org.json.JSONObject
 import java.util.UUID
 
 /**
- * Stoppuhr: läuft hoch, Runden, Stopp. Die Zeit hängt an der Wanduhr ([startUm]), damit sie auch
- * weiterläuft, wenn App oder Widget neu gestartet werden.
+ * Stoppuhr: läuft hoch, Runden, Stopp.
+ *
+ * Gemessen wird mit der monotonen Uhr [startMono] (SystemClock.elapsedRealtime: läuft auch bei Bildschirm aus
+ * und Doze weiter und springt nie). Früher hing sie an der Wanduhr – stellte der DammLauncher die Uhrzeit per
+ * Zeitserver (PTB) oder korrigierte Android die Zeitzone, sprang die laufende Stoppuhr um genau diese Korrektur,
+ * z. B. eine Stunde. Die Wanduhr [startUm] bleibt nur als Rückfall nach einem Neustart des Geräts
+ * (dann beginnt elapsedRealtime wieder bei 0).
  */
 data class Stoppuhr(
     val laeuft: Boolean = false,
-    /** Wanduhr-Zeitpunkt (ms) des letzten Starts. */
+    /** Wanduhr-Zeitpunkt (ms) des letzten Starts – nur Rückfall nach einem Geräte-Neustart. */
     val startUm: Long = 0L,
     /** Bis zum letzten Stopp gelaufene Zeit (ms). */
     val bisherMs: Long = 0L,
     /** Gesamtzeit beim Drücken von "Runde" (ms), in Reihenfolge. */
-    val runden: List<Long> = emptyList()
+    val runden: List<Long> = emptyList(),
+    /** Monotone Uhr (SystemClock.elapsedRealtime, ms) beim letzten Start; 0 = unbekannt (alter Stand). */
+    val startMono: Long = 0L,
 ) {
-    fun zeitMs(jetzt: Long): Long = bisherMs + if (laeuft) (jetzt - startUm).coerceAtLeast(0L) else 0L
+    /** Gelaufene Zeit. [mono] = SystemClock.elapsedRealtime(), [wand] = System.currentTimeMillis() (nur Rückfall). */
+    fun zeitMs(mono: Long, wand: Long): Long {
+        if (!laeuft) return bisherMs
+        val lauf = if (startMono > 0L && mono >= startMono) mono - startMono   // normal: monoton, ohne Sprünge
+        else (wand - startUm).coerceAtLeast(0L)                                 // nach Neustart des Geräts
+        return bisherMs + lauf
+    }
+
+    /** Mit den echten Uhren des Geräts */
+    fun zeitMs(): Long = zeitMs(android.os.SystemClock.elapsedRealtime(), System.currentTimeMillis())
+
+    /** Starten bzw. anhalten */
+    fun umgeschaltet(mono: Long, wand: Long): Stoppuhr =
+        if (laeuft) copy(laeuft = false, bisherMs = zeitMs(mono, wand)) else copy(laeuft = true, startUm = wand, startMono = mono)
     val frisch get() = !laeuft && bisherMs == 0L
 }
 
@@ -34,6 +54,9 @@ data class Bestzeit(
     val datum: Long,
     val runden: List<Long> = emptyList()
 )
+
+/** Ungefährer Start des Geräts (auf 10 s gerundet) – zeigt, ob ein gespeicherter elapsedRealtime-Wert noch gilt. */
+fun bootStart(): Long = (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 10_000
 
 /** Speicherung von Stoppuhr und Bestenliste (SharedPreferences, JSON). */
 object StoppuhrSpeicher {
@@ -50,7 +73,9 @@ object StoppuhrSpeicher {
         try {
             prefs.getString("uhr", null)?.let { s ->
                 val o = JSONObject(s)
-                _uhr.value = Stoppuhr(o.optBoolean("laeuft"), o.optLong("startUm"), o.optLong("bisherMs"), langListe(o.optJSONArray("runden")))
+                // nach einem Neustart des Geräts passt der gespeicherte monotone Wert nicht mehr – dann gilt die Wanduhr
+                val mono = o.optLong("startMono").takeIf { o.optLong("bootStart") == bootStart() } ?: 0L
+                _uhr.value = Stoppuhr(o.optBoolean("laeuft"), o.optLong("startUm"), o.optLong("bisherMs"), langListe(o.optJSONArray("runden")), mono)
             }
             prefs.getString("liste", null)?.let { s ->
                 val a = JSONArray(s)
@@ -71,6 +96,7 @@ object StoppuhrSpeicher {
         _uhr.value = neu
         prefs.edit().putString("uhr", JSONObject().apply {
             put("laeuft", neu.laeuft); put("startUm", neu.startUm); put("bisherMs", neu.bisherMs); put("runden", JSONArray(neu.runden))
+            put("startMono", neu.startMono); put("bootStart", bootStart())
         }.toString()).commit()
     }
 

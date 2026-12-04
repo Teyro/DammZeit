@@ -73,7 +73,8 @@ fun StoppuhrAnsicht(schrift: Color, modifier: Modifier = Modifier, onSpeichern: 
     val context = LocalContext.current
     val uhr by StoppuhrSpeicher.uhr.collectAsState()
     val jetzt by rememberJetzt(aktiv = uhr.laeuft)
-    val zeit = uhr.zeitMs(jetzt)
+    // jetzt nur als Takt fürs Neuzeichnen – gemessen wird monoton
+    val zeit = jetzt.let { uhr.zeitMs() }
     Row(modifier) {
         Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Text("Stoppuhr", color = schrift.copy(alpha = 0.7f), fontSize = 44.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp)
@@ -178,7 +179,7 @@ fun SpeichernDialog(onAbbrechen: () -> Unit, onGespeichert: (Bestzeit, Int) -> U
                 SymbolBild(Symbol.DISKETTE, Text1, Modifier.size(46.dp))
                 Spacer(Modifier.width(18.dp))
                 Text("Zeit speichern", color = Text1, fontSize = 40.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                Text(formatStoppzeit(uhr.zeitMs(System.currentTimeMillis()), true), color = Text1, fontSize = 52.sp, fontWeight = FontWeight.Bold, style = ZIFFERN)
+                Text(formatStoppzeit(uhr.zeitMs(), true), color = Text1, fontSize = 52.sp, fontWeight = FontWeight.Bold, style = ZIFFERN)
             }
             Spacer(Modifier.height(26.dp))
             OutlinedTextField(name, { name = it.take(30) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Name", fontSize = 20.sp) }, textStyle = TextStyle(fontSize = 30.sp))

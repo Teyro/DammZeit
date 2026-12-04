@@ -7,10 +7,7 @@ object StoppuhrSteuerung {
     fun startStopp(context: Context) {
         StoppuhrSpeicher.init(context)
         val u = StoppuhrSpeicher.uhr.value
-        val jetzt = System.currentTimeMillis()
-        StoppuhrSpeicher.setze(
-            if (u.laeuft) u.copy(laeuft = false, bisherMs = u.zeitMs(jetzt)) else u.copy(laeuft = true, startUm = jetzt)
-        )
+        StoppuhrSpeicher.setze(u.umgeschaltet(android.os.SystemClock.elapsedRealtime(), System.currentTimeMillis()))
         StoppuhrWidget.aktualisiereAlle(context)
     }
 
@@ -18,7 +15,7 @@ object StoppuhrSteuerung {
         StoppuhrSpeicher.init(context)
         val u = StoppuhrSpeicher.uhr.value
         if (!u.laeuft) return
-        StoppuhrSpeicher.setze(u.copy(runden = (u.runden + u.zeitMs(System.currentTimeMillis())).takeLast(99)))
+        StoppuhrSpeicher.setze(u.copy(runden = (u.runden + u.zeitMs()).takeLast(99)))
         StoppuhrWidget.aktualisiereAlle(context)
     }
 
@@ -32,7 +29,7 @@ object StoppuhrSteuerung {
     fun speichern(context: Context, name: String, challenge: String): Pair<Bestzeit, Int>? {
         StoppuhrSpeicher.init(context)
         val u = StoppuhrSpeicher.uhr.value
-        val zeit = u.zeitMs(System.currentTimeMillis())
+        val zeit = u.zeitMs()
         if (zeit <= 0L) return null
         if (u.laeuft) StoppuhrSpeicher.setze(u.copy(laeuft = false, bisherMs = zeit))
         val ergebnis = StoppuhrSpeicher.eintragen(name, challenge, zeit, u.runden)

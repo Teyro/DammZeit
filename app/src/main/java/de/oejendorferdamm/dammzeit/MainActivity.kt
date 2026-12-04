@@ -28,6 +28,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        de.oejendorferdamm.core.leistung.Leistungsstufe.init(this)
         Speicher.init(this)
         enableEdgeToEdge()
         vollbild()

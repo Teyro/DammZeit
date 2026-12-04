@@ -13,7 +13,8 @@ object Leistung {
     const val VOLL = "voll"
     const val SPAR = "spar"
 
-    val automatischSparsam: Boolean get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+    // gemeinsam in damm-core: Android < 10, wenig Speicher oder < 2,5 GB RAM
+    val automatischSparsam: Boolean get() = de.oejendorferdamm.core.leistung.Leistungsstufe.automatischSparsam
 
     fun sparsam(wahl: String): Boolean = when (wahl) {
         VOLL -> false

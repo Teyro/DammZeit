@@ -316,7 +316,7 @@ private fun klingelText(s: Int) = if (s < 60) "$s Sek" else "${s / 60} Min"
 private fun leistungText(wahl: String) = when (wahl) {
     Leistung.VOLL -> "Voll – alle Animationen"
     Leistung.SPAR -> "Sparsam – für langsame Boards"
-    else -> "Automatisch · hier ${if (Leistung.automatischSparsam) "sparsam (Android 9 oder älter)" else "voll (ab Android 10)"}"
+    else -> "Automatisch · hier ${de.oejendorferdamm.core.leistung.Leistungsstufe.grund()}"
 }
 
 /** Leistung: Automatik, voll oder sparsam – wirkt sofort */

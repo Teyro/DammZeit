@@ -1,0 +1,42 @@
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: FATAL EXCEPTION: main
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: Process: de.oejendorferdamm.dammzeit, PID: 5644
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{de.oejendorferdamm.dammzeit/de.oejendorferdamm.dammzeit.stoppuhr.SpeichernActivity}: java.lang.IllegalStateException: Only fullscreen opaque activities can request orientation
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2817)
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:2892)
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: 	at android.app.ActivityThread.-wrap11(Unknown Source:0)
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1593)
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:105)
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:164)
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:6541)
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: 	at com.android.internal.os.Zygote$MethodAndArgsCaller.run(Zygote.java:240)
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:767)
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: Caused by: java.lang.IllegalStateException: Only fullscreen opaque activities can request orientation
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: 	at android.app.Activity.onCreate(Activity.java:986)
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: 	at S0.e.onCreate(Unknown Source:0)
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: 	at b.o.onCreate(Unknown Source:92)
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: 	at de.oejendorferdamm.dammzeit.stoppuhr.SpeichernActivity.onCreate(Unknown Source:0)
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:6975)
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1213)
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2770)
+12-04 10:21:11.274  5644  5644 E AndroidRuntime: 	... 9 more
+12-04 10:21:11.276  1627  4763 W ActivityManager:   Force finishing activity de.oejendorferdamm.dammzeit/.stoppuhr.SpeichernActivity
+12-04 10:21:11.278  1627  4763 W ActivityManager:   Force finishing activity de.oejendorferdamm.dammzeit/.WidgetTestActivity
+12-04 10:21:11.316  1389  1389 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 12587008
+12-04 10:21:11.333  1627  1670 I ActivityManager: Showing crash dialog for package de.oejendorferdamm.dammzeit u0
+12-04 10:21:11.334  1627  1669 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-04 10:21:11.334  1627  1669 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-04 10:21:11.337  1812  5198 D         : HostConnection::get() New Host Connection established 0x7bbc5c3f6380, tid 5198
+12-04 10:21:11.348  1627  5612 I OpenGLRenderer: Initialized EGL, version 1.4
+12-04 10:21:11.348  1627  5612 D OpenGLRenderer: Swap behavior 1
+12-04 10:21:11.351  1627  5612 D EGL_emulation: eglCreateContext: 0x7bbc48a55120: maj 3 min 0 rcv 3
+12-04 10:21:11.354  1627  5612 D EGL_emulation: eglMakeCurrent: 0x7bbc48a55120: ver 3 0 (tinfo 0x7bbc502c6b60)
+12-04 10:21:11.589  1627  1670 W Looper  : Dispatch took 262ms on android.ui, h=Handler (com.android.server.am.ActivityManagerService$UiHandler) {ca5dec8} cb=null msg=1
+12-04 10:21:11.602  1389  1389 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1781760
+12-04 10:21:11.603  1389  1389 I chatty  : uid=1000(system) allocator@2.0-s identical 1 line
+12-04 10:21:11.604  1389  1389 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1781760
+12-04 10:21:11.616  1627  5612 D EGL_emulation: eglMakeCurrent: 0x7bbc48a55120: ver 3 0 (tinfo 0x7bbc502c6b60)
+12-04 10:21:11.777  1627  1669 W ActivityManager: Activity pause timeout for ActivityRecord{69ea851 u0 de.oejendorferdamm.dammzeit/.stoppuhr.SpeichernActivity t10 f}
+12-04 10:21:11.796  1389  1389 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 12587008
+12-04 10:21:11.798  1389  1389 I chatty  : uid=1000(system) allocator@2.0-s identical 1 line
+ABSTURZ

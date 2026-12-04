@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
  */
 object Speicher {
     private lateinit var prefs: SharedPreferences
+    private var boot = 0L
 
     private val _timer = MutableStateFlow(ZeitTimer())
     val timer: StateFlow<ZeitTimer> = _timer
@@ -28,10 +29,13 @@ object Speicher {
     fun init(context: Context) {
         if (::prefs.isInitialized) return
         prefs = context.applicationContext.getSharedPreferences("dammzeit", Context.MODE_PRIVATE)
+        boot = de.oejendorferdamm.dammzeit.stoppuhr.bootNummer(context)
         _timer.value = ZeitTimer(
             dauerMs = prefs.getLong("dauer", 15 * 60_000L).coerceAtLeast(1000L),
             endeUm = prefs.getLong("ende", 0L),
-            restBeiPauseMs = prefs.getLong("pause", -1L)
+            restBeiPauseMs = prefs.getLong("pause", -1L),
+            // nach einem Neustart des Geräts gilt der monotone Wert nicht mehr
+            endeMono = prefs.getLong("ende_mono", 0L).takeIf { prefs.getLong("boot", Long.MIN_VALUE) == de.oejendorferdamm.dammzeit.stoppuhr.bootNummer(context) } ?: 0L
         )
         // 2.2.1: neue Standards (Blau-Türkis, Zahlen im Uhrzeigersinn) – einmalig auch für Geräte,
         // die noch die alte Standardfarbe Rot hatten.
@@ -108,6 +112,8 @@ object Speicher {
             .putLong("dauer", timer.dauerMs)
             .putLong("ende", timer.endeUm)
             .putLong("pause", timer.restBeiPauseMs)
+            .putLong("ende_mono", timer.endeMono)
+            .putLong("boot", boot)
             .commit()
         _timer.value = timer
     }

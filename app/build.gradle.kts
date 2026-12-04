@@ -34,11 +34,23 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
-            if (releaseKeystorePfad != null) {
-                signingConfig = signingConfigs.getByName("release")
-            }
+            // R8: schrumpft vor allem Compose/Bibliotheken (eigener Code bleibt ganz, siehe proguard-rules.pro) – kleiner, startet schneller
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (releaseKeystorePfad != null) signingConfig = signingConfigs.getByName("release")
         }
+        // Wie Release (gleiche R8-Schrumpfung), aber mit Debug-Schlüssel und den Test-Einstiegen – für die Emulator-Prüfung
+        create("pruefung") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
+    }
+    sourceSets["pruefung"].apply {
+        java.srcDir("src/debug/java")
+        assets.srcDir("src/debug/assets")
+        if (file("src/debug/AndroidManifest.xml").exists()) manifest.srcFile("src/debug/AndroidManifest.xml")
     }
 
     compileOptions {

@@ -21,13 +21,15 @@ object TimerSteuerung {
         val t = Speicher.timer.value
         val jetzt = System.currentTimeMillis()
         val rest = if (t.pausiert) t.restBeiPauseMs else t.dauerMs
-        val neu = t.copy(endeUm = jetzt + rest.coerceAtLeast(1000L), restBeiPauseMs = -1L)
+        val r = rest.coerceAtLeast(1000L)
+        val neu = t.copy(endeUm = jetzt + r, restBeiPauseMs = -1L, endeMono = android.os.SystemClock.elapsedRealtime() + r)
         Speicher.speichere(neu)
         planeWecker(context, neu)
         WidgetAktualisierer.aktualisiereAlle(context)
     }
 
     fun pausieren(context: Context) {
+        uhrGestellt(context)
         val t = Speicher.timer.value
         if (!t.laeuft) return
         Speicher.speichere(t.copy(endeUm = 0L, restBeiPauseMs = t.restMs(System.currentTimeMillis())))
@@ -41,6 +43,7 @@ object TimerSteuerung {
      * sonst Start bzw. Pause.
      */
     fun antippen(context: Context) {
+        uhrGestellt(context)
         val t = Speicher.timer.value
         val jetzt = System.currentTimeMillis()
         when {
@@ -71,9 +74,22 @@ object TimerSteuerung {
 
     /** Nach einem Neustart des Geräts oder einem Update: laufende Uhr wieder einplanen. */
     fun alleNeuPlanen(context: Context) {
+        uhrGestellt(context, planen = false)
         val t = Speicher.timer.value
         if (t.laeuft && t.endeUm > System.currentTimeMillis()) planeWecker(context, t)
         WidgetAktualisierer.aktualisiereAlle(context)
+    }
+
+    /** Uhrzeit wurde gestellt (oder vielleicht): Ablauf aus der monotonen Uhr nachziehen, Wecker neu stellen. */
+    fun uhrGestellt(context: Context, planen: Boolean = true) {
+        val t = Speicher.timer.value
+        val neu = t.nachgestellt(android.os.SystemClock.elapsedRealtime(), System.currentTimeMillis())
+        if (neu === t) return
+        Speicher.speichere(neu)
+        if (planen) {
+            if (neu.endeUm > System.currentTimeMillis()) planeWecker(context, neu)
+            WidgetAktualisierer.aktualisiereAlle(context)
+        }
     }
 
     private fun weckIntent(context: Context): PendingIntent {

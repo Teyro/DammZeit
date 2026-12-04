@@ -43,9 +43,11 @@ class AlarmEmpfaenger : BroadcastReceiver() {
 /** Nach dem Einschalten des Geräts laufende Timer wieder einplanen. */
 class StartEmpfaenger : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
         Speicher.init(context)
-        TimerSteuerung.alleNeuPlanen(context)
+        when (intent.action) {
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> TimerSteuerung.alleNeuPlanen(context)
+            Intent.ACTION_TIME_CHANGED -> TimerSteuerung.uhrGestellt(context)   // Uhrzeit gestellt: Timer läuft unbeirrt weiter
+        }
     }
 }
 

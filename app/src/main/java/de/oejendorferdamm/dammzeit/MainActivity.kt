@@ -49,6 +49,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         vollbild()
+        de.oejendorferdamm.dammzeit.zeit.TimerSteuerung.uhrGestellt(this)
         WidgetAktualisierer.aktualisiereAlle(this)
     }
 

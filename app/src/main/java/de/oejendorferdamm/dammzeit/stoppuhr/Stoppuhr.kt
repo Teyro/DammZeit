@@ -55,12 +55,19 @@ data class Bestzeit(
     val runden: List<Long> = emptyList()
 )
 
-/** Ungefährer Start des Geräts (auf 10 s gerundet) – zeigt, ob ein gespeicherter elapsedRealtime-Wert noch gilt. */
-fun bootStart(): Long = (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 10_000
+/**
+ * Welcher Gerätestart? Zeigt, ob ein gespeicherter elapsedRealtime-Wert noch gilt. Android zählt die Starts
+ * (Settings.Global.BOOT_COUNT) – früher „Wanduhr − elapsedRealtime“, das aber springt, sobald die Uhrzeit gestellt
+ * wird (DammLauncher/Zeitserver), und warf dann den monotonen Wert weg.
+ */
+fun bootNummer(context: Context): Long =
+    android.provider.Settings.Global.getInt(context.contentResolver, android.provider.Settings.Global.BOOT_COUNT, -1).toLong()
+        .takeIf { it >= 0 } ?: -1L - (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 10_000
 
 /** Speicherung von Stoppuhr und Bestenliste (SharedPreferences, JSON). */
 object StoppuhrSpeicher {
     private lateinit var prefs: SharedPreferences
+    private var boot = 0L
     private val _uhr = MutableStateFlow(Stoppuhr())
     private val _liste = MutableStateFlow<List<Bestzeit>>(emptyList())
     val uhr: StateFlow<Stoppuhr> = _uhr
@@ -70,11 +77,12 @@ object StoppuhrSpeicher {
     fun init(context: Context) {
         if (::prefs.isInitialized) return
         prefs = context.applicationContext.getSharedPreferences("stoppuhr", Context.MODE_PRIVATE)
+        boot = bootNummer(context)
         try {
             prefs.getString("uhr", null)?.let { s ->
                 val o = JSONObject(s)
                 // nach einem Neustart des Geräts passt der gespeicherte monotone Wert nicht mehr – dann gilt die Wanduhr
-                val mono = o.optLong("startMono").takeIf { o.optLong("bootStart") == bootStart() } ?: 0L
+                val mono = o.optLong("startMono").takeIf { o.has("boot") && o.optLong("boot") == boot } ?: 0L
                 _uhr.value = Stoppuhr(o.optBoolean("laeuft"), o.optLong("startUm"), o.optLong("bisherMs"), langListe(o.optJSONArray("runden")), mono)
             }
             prefs.getString("liste", null)?.let { s ->
@@ -96,7 +104,7 @@ object StoppuhrSpeicher {
         _uhr.value = neu
         prefs.edit().putString("uhr", JSONObject().apply {
             put("laeuft", neu.laeuft); put("startUm", neu.startUm); put("bisherMs", neu.bisherMs); put("runden", JSONArray(neu.runden))
-            put("startMono", neu.startMono); put("bootStart", bootStart())
+            put("startMono", neu.startMono); put("boot", boot)
         }.toString()).commit()
     }
 

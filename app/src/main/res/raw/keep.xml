@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sanduhr-Widget greift per getIdentifier auf z_*-Ids zu – nicht wegschrumpfen -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@id/z_*" />

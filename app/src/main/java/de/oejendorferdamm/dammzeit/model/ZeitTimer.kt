@@ -52,7 +52,9 @@ data class ZeitTimer(
     val id: Long = TIMER_ID,
     val dauerMs: Long = 15 * 60_000L,
     val endeUm: Long = 0L,
-    val restBeiPauseMs: Long = -1L
+    val restBeiPauseMs: Long = -1L,
+    /** Ablauf auf der monotonen Uhr (SystemClock.elapsedRealtime); 0 = unbekannt. Springt nicht, wenn die Uhrzeit gestellt wird. */
+    val endeMono: Long = 0L
 ) {
     val laeuft: Boolean get() = endeUm > 0L
     val pausiert: Boolean get() = endeUm == 0L && restBeiPauseMs >= 0L
@@ -61,6 +63,16 @@ data class ZeitTimer(
         laeuft -> (endeUm - jetzt).coerceAtLeast(0L)
         pausiert -> restBeiPauseMs
         else -> dauerMs
+    }
+
+    /**
+     * Nach dem Stellen der Uhrzeit (DammLauncher/Zeitserver): Ablauf auf der Wanduhr aus der monotonen Uhr neu
+     * berechnen – sonst wäre die Restzeit um genau die Korrektur falsch. Unverändert, wenn nichts zu tun ist.
+     */
+    fun nachgestellt(mono: Long, wand: Long): ZeitTimer {
+        if (!laeuft || endeMono <= 0L) return this
+        val ende = wand + (endeMono - mono)
+        return if (kotlin.math.abs(ende - endeUm) < 1000L) this else copy(endeUm = ende.coerceAtLeast(1L))
     }
 
     /** Gestartet und die Zeit ist um (bis zum Zurücksetzen bleibt die Scheibe leer). */

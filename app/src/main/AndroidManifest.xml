@@ -85,11 +85,12 @@
         </receiver>
         <receiver android:name=".stoppuhr.StoppuhrAktion" android:exported="false" />
 
+        <!-- Durchsichtiges Fenster: KEINE feste Ausrichtung – Android 8.0 bricht sonst mit
+             „Only fullscreen opaque activities can request orientation“ ab (alte CTOUCH-Boards) -->
         <activity
             android:name=".stoppuhr.SpeichernActivity"
             android:exported="false"
             android:excludeFromRecents="true"
-            android:screenOrientation="sensorLandscape"
             android:taskAffinity="de.oejendorferdamm.dammzeit.speichern"
             android:theme="@style/Theme.DammZeit.Auswahl"
             android:windowSoftInputMode="adjustPan" />

@@ -128,7 +128,7 @@ fun EinstellungenPanel(
                 M3Gruppe("Allgemein") {
                 BereichZeile("⚡", Color(0xFFCA8A04), "Leistung", leistungText(einstellungen.leistung)) { seite = "leistung" }
                 BereichZeile("⬆️", Color(0xFF2563EB), "Updates",
-                    if (updateInfo != null) "Neue Version ${updateInfo.version} verfügbar" else "Installiert: $version · automatisch prüfen ${an(einstellungen.autoUpdate)}",
+                    if (updateInfo != null) "Neue Version ${updateInfo.version} verfügbar" else "Installiert: $version · ${if (einstellungen.autoUpdate) "sucht auch selbst" else "über den DammLauncher"}",
                     hinweis = updateInfo != null) { seite = "update" }
                 BereichZeile("ℹ️", Color(0xFF6B7280), "Über DammZeit", "Version $version · freie Software") { seite = "ueber" }
                 }
@@ -370,6 +370,7 @@ fun Schalter(titel: String, an: Boolean, onAendern: (Boolean) -> Unit) {
     }
 }
 
+/** Updates: einheitlicher Bereich aller Damm-Apps (damm-core) – normalerweise kümmert sich der DammLauncher */
 @Composable
 private fun UpdateKarte(
     version: String,
@@ -380,71 +381,13 @@ private fun UpdateKarte(
     onJetztPruefen: () -> Unit
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val client = remember { UpdateClient() }
-    var ladend by remember { mutableStateOf(false) }
-    var fortschritt by remember { mutableFloatStateOf(0f) }
-    var fehler by remember { mutableStateOf<String?>(null) }
-
-    Karte(null) {
-        Text("Installiert: $version", color = Text2, fontSize = 17.sp)
-        M3Schalter("Automatisch nach Updates suchen", autoUpdate) { an -> Speicher.aendereEinstellungen { it.copy(autoUpdate = an) } }
-        Spacer(Modifier.height(14.dp))
-        if (info != null) {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer).padding(20.dp)) {
-                Text("Neue Version ${info.version}", color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                if (info.changelog.isNotBlank()) {
-                    Spacer(Modifier.height(6.dp))
-                    Text(info.changelog.trim(), color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 15.sp, maxLines = 10)
-                }
-                Spacer(Modifier.height(12.dp))
-                M3Knopf(if (ladend) "Lädt … ${(fortschritt * 100).toInt()} %" else "Jetzt aktualisieren", Modifier.fillMaxWidth(), betont = true) {
-                    if (ladend) return@M3Knopf
-                    if (!kannUnbekannteQuellenInstallieren(context)) {
-                        Toast.makeText(context, "Bitte DammZeit die Installation erlauben und dann erneut tippen", Toast.LENGTH_LONG).show()
-                        oeffneUnbekannteQuellenEinstellungen(context)
-                        return@M3Knopf
-                    }
-                    ladend = true
-                    fehler = null
-                    scope.launch {
-                        val ziel = File(context.cacheDir, "dammzeit-update.apk")
-                        val ergebnis = client.apkHerunterladen(info.herunterladenUrl, ziel, info.dateigroesseBytes) { fortschritt = it }
-                        ladend = false
-                        ergebnis.onSuccess { datei ->
-                            when (pruefeUpdateApk(context, datei)) {
-                                ApkPruefung.IN_ORDNUNG -> context.startActivity(installationsIntentFuer(context, datei))
-                                ApkPruefung.ANDERE_SIGNATUR -> fehler = "Das Update ist anders signiert als die installierte Version. " +
-                                    "Bitte DammZeit einmal deinstallieren und neu installieren."
-                                ApkPruefung.UNGUELTIG -> fehler = "Die heruntergeladene Datei ist keine gültige DammZeit-Installationsdatei."
-                            }
-                        }.onFailure { fehler = "Herunterladen fehlgeschlagen: ${it.message}" }
-                    }
-                }
-                fehler?.let {
-                    Spacer(Modifier.height(8.dp))
-                    Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 15.sp)
-                }
-            }
-        } else {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                M3Knopf(if (pruefungLaeuft) "Prüft …" else "Jetzt nach Updates suchen", Modifier.weight(1f)) {
-                    if (!pruefungLaeuft) onJetztPruefen()
-                }
-                if (pruefungLaeuft) {
-                    Spacer(Modifier.size(12.dp))
-                    CircularProgressIndicator(modifier = Modifier.size(32.dp))
-                }
-            }
-            if (bereitsAktuell && !pruefungLaeuft) {
-                Spacer(Modifier.height(8.dp))
-                Text("Du hast bereits die neueste Version.", color = Text2, fontSize = 16.sp)
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        val context = LocalContext.current
-        M3Knopf("Damm-Apps in F-Droid hinzufügen", Modifier.fillMaxWidth()) { oeffneFDroidRepo(context) }
-    }
+    val quelle = remember { de.oejendorferdamm.core.update.GithubUpdate("DammZeit") }
+    de.oejendorferdamm.core.update.UpdateBereich(
+        app = "DammZeit", version = version, quelle = quelle, autoUpdate = autoUpdate,
+        onAutoUpdate = { an -> Speicher.aendereEinstellungen { it.copy(autoUpdate = an) } },
+        bekannt = info?.let { de.oejendorferdamm.core.update.GithubUpdate.Info(it.version, it.herunterladenUrl, it.dateigroesseBytes, it.changelog) },
+    )
+    M3Knopf("Damm-Apps in F-Droid hinzufügen", Modifier.fillMaxWidth()) { oeffneFDroidRepo(context) }
 }
 
 /** Öffnet F-Droid mit der Frage „Paketquelle hinzufügen?“ (alle Damm-Apps) – ohne F-Droid die Anleitungsseite mit QR-Code. */

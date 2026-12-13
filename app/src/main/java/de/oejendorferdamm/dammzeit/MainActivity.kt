@@ -30,6 +30,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         de.oejendorferdamm.core.leistung.Leistungsstufe.init(this)
         Speicher.init(this)
+        // Seit 26.12.13 holt der DammLauncher die Updates: das eigene automatische Suchen einmal ausschalten (auch wenn es an war)
+        de.oejendorferdamm.core.update.LauncherUpdates.einmalAusschalten(this) { Speicher.aendereEinstellungen { it.copy(autoUpdate = false) } }
         enableEdgeToEdge()
         vollbild()
         verarbeite()

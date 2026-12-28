@@ -39,7 +39,7 @@ object Pegelmesser {
             rec.startRecording()
             while (currentCoroutineContext().isActive) {
                 val n = rec.read(puffer, 0, puffer.size)
-                if (n <= 0) continue
+                if (n <= 0) { kotlinx.coroutines.delay(200); continue } // Mikrofon weg: nicht mit voller Last im Kreis drehen
                 var summe = 0.0
                 for (i in 0 until n) { val v = puffer[i].toDouble(); summe += v * v }
                 val rms = sqrt(summe / n)

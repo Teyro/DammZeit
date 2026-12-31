@@ -1,0 +1,8 @@
+SCHRIFTDIENST       -> 7917:de.oejendorferdamm.dammzeit/u0a192 s0/2 u1/3 +120ms
+SCHRIFTDIENST       -> 7917:de.oejendorferdamm.dammzeit/u0a192 s0/2 u1/3 +1s611ms
+SCHRIFTDIENST       -> 7917:de.oejendorferdamm.dammzeit/u0a192 s0/2 u1/3 +2s353ms
+SCHRIFTDIENST       -> 7917:de.oejendorferdamm.dammzeit/u0a192 s0/2 u1/3 +3s143ms
+SCHRIFTDIENST       -> 7917:de.oejendorferdamm.dammzeit/u0a192 s0/2 u1/3 +3s898ms
+SCHRIFTDIENST       -> 7917:de.oejendorferdamm.dammzeit/u0a192 s0/2 u1/3 +4s705ms
+SCHRIFTDIENST       -> 7917:de.oejendorferdamm.dammzeit/u0a192 s0/2 u1/3 +5s496ms
+SCHRIFTDIENST       -> 7917:de.oejendorferdamm.dammzeit/u0a192 s0/2 u1/3 +866ms

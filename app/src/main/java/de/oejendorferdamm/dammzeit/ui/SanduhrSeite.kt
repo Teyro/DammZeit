@@ -120,13 +120,11 @@ fun SanduhrAnsicht(schrift: Color, modifier: Modifier = Modifier) {
 
     // Rieselnder Sand und Leuchten beim Klingeln
     // sparsam: stehender Strahl, kein Leuchten – die Dauer-Animation kostet alte Boards jedes Bild
-    var riesel = 0f
-    var puls = 0f
-    if (!sparsam) {
-        val t = rememberInfiniteTransition(label = "sand")
-        riesel = t.animateFloat(0f, 1f, infiniteRepeatable(tween(420, easing = LinearEasing)), label = "riesel").value
-        puls = t.animateFloat(0f, 1f, infiniteRepeatable(tween(750), RepeatMode.Reverse), label = "puls").value
-    }
+    // Nur solange sich wirklich etwas bewegt, und erst beim Zeichnen gelesen: sonst baut jedes Bild die ganze Seite neu auf
+    val rieselt = laeuft && anteil > 0f
+    val bewegung = if (!sparsam && (rieselt || klingelnd)) rememberInfiniteTransition(label = "sand") else null
+    val riesel = bewegung?.animateFloat(0f, 1f, infiniteRepeatable(tween(420, easing = LinearEasing)), label = "riesel")
+    val puls = bewegung?.animateFloat(0f, 1f, infiniteRepeatable(tween(750), RepeatMode.Reverse), label = "puls")
 
     val startZustand = when {
         klingelnd -> StartZustand.STOPP
@@ -148,7 +146,7 @@ fun SanduhrAnsicht(schrift: Color, modifier: Modifier = Modifier) {
                     val n = c.nativeCanvas
                     n.save()
                     n.rotate(drehung.value, size.width / 2f, size.height / 2f)
-                    SanduhrZeichner.zeichne(n, size.width, size.height, anteil, farbe.toArgb(), laeuft && anteil > 0f, riesel, if (klingelnd) puls else 0f)
+                    SanduhrZeichner.zeichne(n, size.width, size.height, anteil, farbe.toArgb(), rieselt, riesel?.value ?: 0f, if (klingelnd) puls?.value ?: 0f else 0f)
                     n.restore()
                 }
             }

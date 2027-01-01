@@ -16,3 +16,4 @@ local.properties
 *.p12
 *.keystore
 release-keystore.p12
+.kotlin/

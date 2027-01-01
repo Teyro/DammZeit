@@ -24,7 +24,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -116,17 +115,10 @@ private fun DammZeitInhalt() {
     // Ton gestoppt, neue Zeit ohne Sofortstart) gleitet sie weich mit einer Feder an ihr Ziel.
     val direkt = laeuft || gezogeneDauer != null
     val gleitend = remember { Animatable(zielRest.toFloat()) }
-    val zielAktuell by rememberUpdatedState(zielRest)
-    LaunchedEffect(direkt, sparsam) {
+    LaunchedEffect(zielRest, direkt, sparsam) {
         // sparsam kein Gleiten: die Scheibe springt, statt in jedem Bild neu gezeichnet zu werden
-        if (sparsam) gleitend.snapTo(zielAktuell.toFloat())
-        else if (direkt) while (true) {
-            gleitend.snapTo(zielAktuell.toFloat())
-            withFrameMillis { }
-        }
-    }
-    LaunchedEffect(zielRest, direkt) {
-        if (!direkt && !sparsam) gleitend.animateTo(zielRest.toFloat(), spring(dampingRatio = 0.8f, stiffness = 90f))
+        if (direkt || sparsam) gleitend.snapTo(zielRest.toFloat())
+        else gleitend.animateTo(zielRest.toFloat(), spring(dampingRatio = 0.8f, stiffness = 90f))
     }
     val anzeigeRest = if (direkt || sparsam) zielRest else gleitend.value.toLong().coerceAtLeast(0L)
     val klingelnd = klingelt != null || abgelaufen
@@ -221,14 +213,15 @@ private fun DammZeitInhalt() {
                             // Klingelt es, pulsiert ein Leuchten hinter der Uhr und sie "atmet" leicht.
                             val puls = if (klingelnd && !sparsam) {
                                 val t = rememberInfiniteTransition(label = "klingeln")
-                                t.animateFloat(0f, 1f, infiniteRepeatable(tween(750), RepeatMode.Reverse), label = "puls").value
-                            } else 0f
+                                t.animateFloat(0f, 1f, infiniteRepeatable(tween(750), RepeatMode.Reverse), label = "puls")
+                            } else null // erst beim Zeichnen lesen, sonst baut jedes Bild die ganze Seite neu auf
                             if (klingelnd && !sparsam) {
                                 Canvas(Modifier.fillMaxSize()) {
-                                    val r = size.minDimension * 0.31f * (1.08f + 0.14f * puls)
+                                    val p = puls?.value ?: 0f
+                                    val r = size.minDimension * 0.31f * (1.08f + 0.14f * p)
                                     drawCircle(
                                         Brush.radialGradient(
-                                            listOf(Akzent.copy(alpha = 0.45f * (0.5f + 0.5f * puls)), Color.Transparent),
+                                            listOf(Akzent.copy(alpha = 0.45f * (0.5f + 0.5f * p)), Color.Transparent),
                                             center = center, radius = r * 1.25f
                                         ),
                                         radius = r * 1.25f
@@ -240,7 +233,7 @@ private fun DammZeitInhalt() {
                                 dauerMs = anzeigeDauer,
                                 einstellungen = einstellungen,
                                 modifier = Modifier.fillMaxSize().graphicsLayer {
-                                    val f = 1f + 0.018f * puls
+                                    val f = 1f + 0.018f * (puls?.value ?: 0f)
                                     scaleX = f
                                     scaleY = f
                                 },

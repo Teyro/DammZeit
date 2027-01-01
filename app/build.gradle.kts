@@ -14,8 +14,9 @@ android {
         minSdk = 26
         targetSdk = 34
         // Version = Datum des Releases: Jahr.Monat.Tag (zweites Release am selben Tag: .1 dahinter)
-        versionName = "26.12.31"
+        versionName = "27.1.1"
         versionCode = versionName!!.split(".").map { it.toInt() }.let { p -> p[0] * 1_000_000 + p[1] * 10_000 + p[2] * 100 + p.getOrElse(3) { 0 } }
+        resourceConfigurations += listOf("de") // Oberfläche ist deutsch; spart die ~80 Übersetzungen der Bibliotheken
     }
 
     // Wird nur in CI über Umgebungsvariablen gesetzt (siehe .github/workflows/release.yml).
@@ -34,7 +35,7 @@ android {
 
     buildTypes {
         release {
-            // R8: schrumpft vor allem Compose/Bibliotheken (eigener Code bleibt ganz, siehe proguard-rules.pro) – kleiner, startet schneller
+            // R8: schrumpft vor allem Compose/Bibliotheken – kleiner, startet schneller
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

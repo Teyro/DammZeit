@@ -37,7 +37,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -81,10 +80,8 @@ fun rememberJetzt(aktiv: Boolean): State<Long> {
         jetzt.longValue = System.currentTimeMillis()
         while (aktiv) {
             // sparsam: viermal pro Sekunde reicht für Scheibe und Ziffern, dazwischen schläft die App
-            if (sparsam) { kotlinx.coroutines.delay(250L); jetzt.longValue = System.currentTimeMillis(); continue }
-            withFrameMillis { }
-            val t = System.currentTimeMillis()
-            if (t - jetzt.longValue >= 66L) jetzt.longValue = t
+            kotlinx.coroutines.delay(if (sparsam) 250L else 66L)
+            jetzt.longValue = System.currentTimeMillis()
         }
     }
     return jetzt
